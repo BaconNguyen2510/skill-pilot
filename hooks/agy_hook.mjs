@@ -171,6 +171,8 @@ function classifyRequest(prompt, cwd = "") {
     return {
       domain: hay.includes("skill") ? "vibe_coding" : "general",
       deliverableType: "meta_or_audit",
+      matchedDeliverables: [],
+      extraDeliverableSkills: [],
       taskSignature: "skill_pilot:meta_or_audit",
       primarySkill: null,
       secondarySkills: [],
@@ -179,24 +181,32 @@ function classifyRequest(prompt, cwd = "") {
     };
   }
 
-  let deliv = "unmapped";
+  const matchedDeliverables = [];
   if (hasAny(hay, ["assignment", "essay", "rubric", "apa 7", "apa7", "teel", "literature review", "bai luan", "bai tap lon", "de cuong", "bao cao hoc thuat"])) {
-    deliv = "academic_prose";
-  } else if (hasAny(hay, ["xlsx", "excel", "spreadsheet", "gsheet", "google sheet", "sheets.google.com", "dong tien", "cashflow", "wacc", "dcf", "safe to spend", "bang tinh", "cong thuc excel", "spaylater", "masterplan tai chinh"])) {
-    deliv = "spreadsheet_finance";
-  } else if (hasAny(hay, ["pptx", "powerpoint", "slide", "pitch deck", "deck", "thuyet trinh"])) {
-    deliv = "presentation_slides";
-  } else if (hasAny(hay, ["giao dien", "ui/ux", "landing page", "css", "tailwind", "responsive", "component", "dashboard ui", "thiet ke web", "frontend"])) {
-    deliv = "frontend_ui";
-  } else if (hasAny(hay, ["imc", "seeding", "tiktok script", "kich ban tiktok", "bai dang facebook", "threads post", "press release", "mkt-os", "google news", "chien dich marketing", "social research"])) {
-    deliv = "marketing_content";
-  } else if (hasAny(hay, ["rp-diet", "rp-training", "lich tap", "hypertrophy", "cutting", "bulking", "macro", "calo", "burnout", "cbt", "overwhelmed", "tam ly", "stress", "meal plan", "workout routine"])) {
-    deliv = "coaching_program";
-  } else if (hasAny(hay, ["viet prompt", "toi uu prompt", "sua prompt", "midjourney prompt", "system prompt", "prompt engineering"])) {
-    deliv = "prompt_engineering";
-  } else if (hasAny(hay, ["bug", "refactor", "pytest", "unittest", "ruff", "api", "cli", "git", "branch", "sql", "postgres", "database", "script python", "python", "typescript", "node", "hook", "mcp", "fix loi", "sua code", "code"])) {
-    deliv = "code_or_tech";
+    matchedDeliverables.push("academic_prose");
   }
+  if (hasAny(hay, ["xlsx", "excel", "spreadsheet", "gsheet", "google sheet", "sheets.google.com", "dong tien", "cashflow", "wacc", "dcf", "safe to spend", "bang tinh", "cong thuc excel", "spaylater", "masterplan tai chinh"])) {
+    matchedDeliverables.push("spreadsheet_finance");
+  }
+  if (hasAny(hay, ["pptx", "powerpoint", "slide", "pitch deck", "deck", "thuyet trinh"])) {
+    matchedDeliverables.push("presentation_slides");
+  }
+  if (hasAny(hay, ["giao dien", "ui/ux", "landing page", "css", "tailwind", "responsive", "component", "dashboard ui", "thiet ke web", "frontend"])) {
+    matchedDeliverables.push("frontend_ui");
+  }
+  if (hasAny(hay, ["imc", "seeding", "tiktok script", "kich ban tiktok", "bai dang facebook", "threads post", "press release", "mkt-os", "google news", "chien dich marketing", "social research"])) {
+    matchedDeliverables.push("marketing_content");
+  }
+  if (hasAny(hay, ["rp-diet", "rp-training", "lich tap", "hypertrophy", "cutting", "bulking", "macro", "calo", "burnout", "cbt", "overwhelmed", "tam ly", "stress", "meal plan", "workout routine"])) {
+    matchedDeliverables.push("coaching_program");
+  }
+  if (hasAny(hay, ["viet prompt", "toi uu prompt", "sua prompt", "midjourney prompt", "system prompt", "prompt engineering"])) {
+    matchedDeliverables.push("prompt_engineering");
+  }
+  if (hasAny(hay, ["bug", "refactor", "pytest", "unittest", "ruff", "api", "cli", "git", "branch", "sql", "postgres", "database", "script python", "python", "typescript", "node", "hook", "mcp", "fix loi", "sua code", "code"])) {
+    matchedDeliverables.push("code_or_tech");
+  }
+  const deliv = matchedDeliverables.length > 0 ? matchedDeliverables[0] : "unmapped";
 
   let domain = "general";
   if (hasAny(hay, ["latrobe_bong", "bai cua bong", "cua bong", "acc1001", "bus1003", "fin1002", "fin1fsa"])) {
@@ -282,15 +292,44 @@ function classifyRequest(prompt, cwd = "") {
   const suppressCapsule = deliv === "code_or_tech" && (domain === "latrobe_bong" || domain === "latrobe_hoang_anh" || domain === "marketing_client");
   const capsule = !suppressCapsule && DOMAIN_CAPSULES[domain] ? DOMAIN_CAPSULES[domain] : "";
 
+  const extraDeliverableSkills = [];
+  for (const extraD of matchedDeliverables.slice(1)) {
+    const es = primaryForDeliverable(extraD, domain, hay);
+    if (es && es !== primary && !extraDeliverableSkills.includes(es)) {
+      extraDeliverableSkills.push(es);
+    }
+  }
+
   return {
     domain,
     deliverableType: deliv,
+    matchedDeliverables,
+    extraDeliverableSkills,
     taskSignature: `${domain}:${deliv}`,
     primarySkill: primary,
     secondarySkills: secondary,
     unmapped,
     domainCapsule: capsule,
   };
+}
+
+function primaryForDeliverable(deliv, domain, hay) {
+  if (deliv === "academic_prose") return domain === "latrobe_bong" || domain === "latrobe_hoang_anh" ? "latrobe-assignment-copilot" : "academic-writer";
+  if (deliv === "spreadsheet_finance") {
+    if (domain === "latrobe_bong" || domain === "latrobe_hoang_anh") return "latrobe-finance-modeler";
+    return domain === "personal_finance" ? "personal-finance-coach" : "xlsx";
+  }
+  if (deliv === "presentation_slides") return hasAny(hay, ["pptx", "powerpoint"]) ? "ppt-master" : "slide-maestro";
+  if (deliv === "frontend_ui") return "impeccable";
+  if (deliv === "marketing_content") return hasAny(hay, ["google news", "social research", "mkt-os", "insight", "research"]) ? "social-research-orchestrator" : "content-strategist-vn";
+  if (deliv === "coaching_program") {
+    if (hasAny(hay, ["cbt", "burnout", "overwhelmed", "tam ly", "stress"])) return "mindset-counselor";
+    if (hasAny(hay, ["rp-diet", "macro", "calo", "cutting", "bulking", "meal plan"])) return "rp-diet";
+    return hasAny(hay, ["rp-training", "hypertrophy", "lich tap"]) ? "rp-training" : "program-creation";
+  }
+  if (deliv === "prompt_engineering") return "prompt-master";
+  if (deliv === "code_or_tech") return hasAny(hay, ["bug", "loi", "fix", "error", "fail", "debug"]) ? "debugging-and-error-recovery" : "ponytail";
+  return null;
 }
 
 function computeTransition(state, route, prompt) {
@@ -312,7 +351,12 @@ function computeTransition(state, route, prompt) {
     return { mode: "KEEP", taskSignature: prevSig, activePrimary: prevPrimary, activeSecondary: prevSecondary, deactivated: [], checkpointNeeded: false };
   }
   if (newSig === prevSig) {
-    const added = newSecondary.filter((s) => s !== prevPrimary && !prevSecondary.includes(s));
+    const prevDeliv = prevSig.includes(":") ? prevSig.split(":")[1] : "";
+    const hasNewDeliv = (route.matchedDeliverables || []).some((d) => d !== prevDeliv);
+    const extraDelivSkills = hasNewDeliv
+      ? (route.extraDeliverableSkills || []).filter((s) => s !== prevPrimary && !prevSecondary.includes(s))
+      : [];
+    const added = [...new Set([...newSecondary, ...extraDelivSkills].filter((s) => s !== prevPrimary && !prevSecondary.includes(s)))];
     if (added.length > 0) {
       return { mode: "EXTEND", taskSignature: prevSig, activePrimary: prevPrimary, activeSecondary: [...prevSecondary, ...added].slice(0, 3), deactivated: [], checkpointNeeded: false };
     }
@@ -823,9 +867,11 @@ function runSelfTest() {
   const convId = "selftest-v6";
   const p1 = handlePreInvocation({ conversationId: convId, invocationNum: 0, lastUserInput: "Làm bảng tính dòng tiền excel safe to spend", cwd: "C:\\Antigravity", artifactDirectoryPath: tmpArt });
   const p2 = handlePreInvocation({ conversationId: convId, invocationNum: 0, lastUserInput: "chỉnh lại công thức safe to spend", cwd: "C:\\Antigravity", artifactDirectoryPath: tmpArt });
+  const pExt = handlePreInvocation({ conversationId: convId, invocationNum: 0, lastUserInput: "bổ sung thêm slide thuyết trình cho báo cáo dòng tiền này", cwd: "C:\\Antigravity", artifactDirectoryPath: tmpArt });
   const p3 = handlePreInvocation({ conversationId: convId, invocationNum: 0, lastUserInput: "thiết kế giao diện landing page tailwind css", cwd: "C:\\Antigravity", artifactDirectoryPath: tmpArt });
   const m1 = String(p1?.injectSteps?.[0]?.systemMessage?.systemMessage || "");
   const m2 = String(p2?.injectSteps?.[0]?.systemMessage?.systemMessage || "");
+  const mExt = String(pExt?.injectSteps?.[0]?.systemMessage?.systemMessage || "");
   const m3 = String(p3?.injectSteps?.[0]?.systemMessage?.systemMessage || "");
 
   handlePostToolUse({ toolCall: { name: "write_file", args: { Path: "C:\\Antigravity\\demo.py" } }, conversationId: convId, artifactDirectoryPath: tmpArt });
@@ -843,6 +889,8 @@ function runSelfTest() {
     !m1.includes("Track hint:") &&
     m1.includes("personal-finance-coach") &&
     m2.includes("MODE: KEEP") &&
+    mExt.includes("MODE: EXTEND") &&
+    mExt.includes("slide-maestro") &&
     m3.includes("[SKILL_SWAP]") &&
     m3.includes("impeccable") &&
     stopBlocked.decision === "continue";

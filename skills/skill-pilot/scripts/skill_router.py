@@ -98,6 +98,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             if "skill-pilot" in hay or "skill" in hay
             else "general",
             "deliverable_type": "meta_or_audit",
+            "matched_deliverables": [],
+            "extra_deliverable_skills": [],
             "constraints": [],
             "task_signature": "skill_pilot:meta_or_audit",
             "primary_skill": None,
@@ -106,8 +108,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "domain_capsule": "",
         }
 
-    # Layer 2: Deliverable type FIRST (prevents cwd from hijacking code questions).
-    deliv = "unmapped"
+    # Layer 2: Collect ALL matching deliverable types (avoids first-match KEEP bug on EXTEND).
+    matched_deliverables: list[str] = []
     if _has_any(
         hay,
         (
@@ -124,8 +126,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "bao cao hoc thuat",
         ),
     ):
-        deliv = "academic_prose"
-    elif _has_any(
+        matched_deliverables.append("academic_prose")
+    if _has_any(
         hay,
         (
             "xlsx",
@@ -145,12 +147,12 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "masterplan tai chinh",
         ),
     ):
-        deliv = "spreadsheet_finance"
-    elif _has_any(
+        matched_deliverables.append("spreadsheet_finance")
+    if _has_any(
         hay, ("pptx", "powerpoint", "slide", "pitch deck", "deck", "thuyet trinh")
     ):
-        deliv = "presentation_slides"
-    elif _has_any(
+        matched_deliverables.append("presentation_slides")
+    if _has_any(
         hay,
         (
             "giao dien",
@@ -165,8 +167,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "frontend",
         ),
     ):
-        deliv = "frontend_ui"
-    elif _has_any(
+        matched_deliverables.append("frontend_ui")
+    if _has_any(
         hay,
         (
             "imc",
@@ -182,8 +184,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "social research",
         ),
     ):
-        deliv = "marketing_content"
-    elif _has_any(
+        matched_deliverables.append("marketing_content")
+    if _has_any(
         hay,
         (
             "rp-diet",
@@ -203,8 +205,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "workout routine",
         ),
     ):
-        deliv = "coaching_program"
-    elif _has_any(
+        matched_deliverables.append("coaching_program")
+    if _has_any(
         hay,
         (
             "viet prompt",
@@ -215,8 +217,8 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "prompt engineering",
         ),
     ):
-        deliv = "prompt_engineering"
-    elif _has_any(
+        matched_deliverables.append("prompt_engineering")
+    if _has_any(
         hay,
         (
             "bug",
@@ -242,7 +244,9 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
             "code",
         ),
     ):
-        deliv = "code_or_tech"
+        matched_deliverables.append("code_or_tech")
+
+    deliv = matched_deliverables[0] if matched_deliverables else "unmapped"
 
     # Layer 1: Domain (prompt signals first; cwd fallback ONLY if NOT code_or_tech).
     domain = "general"
@@ -412,9 +416,17 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
     ):
         capsule = DOMAIN_CAPSULES[domain]
 
+    extra_deliverable_skills: list[str] = []
+    for extra_d in matched_deliverables[1:]:
+        eskill = _primary_for_deliverable(extra_d, domain, hay)
+        if eskill and eskill != primary and eskill not in extra_deliverable_skills:
+            extra_deliverable_skills.append(eskill)
+
     return {
         "domain": domain,
         "deliverable_type": deliv,
+        "matched_deliverables": matched_deliverables,
+        "extra_deliverable_skills": extra_deliverable_skills,
         "constraints": constraints,
         "task_signature": f"{domain}:{deliv}",
         "primary_skill": primary,
@@ -422,6 +434,52 @@ def classify_request(prompt: str, cwd: str = "") -> dict[str, Any]:
         "unmapped": unmapped,
         "domain_capsule": capsule,
     }
+
+
+def _primary_for_deliverable(deliv: str, domain: str, hay: str) -> str | None:
+    if deliv == "academic_prose":
+        return (
+            "latrobe-assignment-copilot"
+            if domain in ("latrobe_bong", "latrobe_hoang_anh")
+            else "academic-writer"
+        )
+    if deliv == "spreadsheet_finance":
+        if domain in ("latrobe_bong", "latrobe_hoang_anh"):
+            return "latrobe-finance-modeler"
+        if domain == "personal_finance":
+            return "personal-finance-coach"
+        return "xlsx"
+    if deliv == "presentation_slides":
+        return (
+            "ppt-master" if _has_any(hay, ("pptx", "powerpoint")) else "slide-maestro"
+        )
+    if deliv == "frontend_ui":
+        return "impeccable"
+    if deliv == "marketing_content":
+        if _has_any(
+            hay, ("google news", "social research", "mkt-os", "insight", "research")
+        ):
+            return "social-research-orchestrator"
+        return "content-strategist-vn"
+    if deliv == "coaching_program":
+        if _has_any(hay, ("cbt", "burnout", "overwhelmed", "tam ly", "stress")):
+            return "mindset-counselor"
+        if _has_any(
+            hay, ("rp-diet", "macro", "calo", "cutting", "bulking", "meal plan")
+        ):
+            return "rp-diet"
+        if _has_any(hay, ("rp-training", "hypertrophy", "lich tap")):
+            return "rp-training"
+        return "program-creation"
+    if deliv == "prompt_engineering":
+        return "prompt-master"
+    if deliv == "code_or_tech":
+        return (
+            "debugging-and-error-recovery"
+            if _has_any(hay, ("bug", "loi", "fix", "error", "fail", "debug"))
+            else "ponytail"
+        )
+    return None
 
 
 def detect_passive_friction_cue(prompt: str) -> str | None:
@@ -470,13 +528,24 @@ def compute_session_transition(
         deactivated = []
         checkpoint_needed = False
     elif new_sig == prev_sig:
-        added = [
-            s for s in new_secondary if s != prev_primary and s not in prev_secondary
+        prev_deliv = prev_sig.split(":", 1)[1] if ":" in prev_sig else ""
+        extra_deliv_skills = [
+            s
+            for s in (new_route.get("extra_deliverable_skills") or [])
+            if s != prev_primary and s not in prev_secondary
         ]
-        if added:
+        matched_delivs = list(new_route.get("matched_deliverables") or [])
+        has_new_deliv = any(d != prev_deliv for d in matched_delivs)
+        added = [
+            s
+            for s in (new_secondary + (extra_deliv_skills if has_new_deliv else []))
+            if s != prev_primary and s not in prev_secondary
+        ]
+        dedup_added = list(dict.fromkeys(added))
+        if dedup_added:
             mode = "EXTEND"
             active_primary = prev_primary
-            active_secondary = (prev_secondary + added)[:3]
+            active_secondary = (prev_secondary + dedup_added)[:3]
         else:
             mode = "KEEP"
             active_primary = prev_primary

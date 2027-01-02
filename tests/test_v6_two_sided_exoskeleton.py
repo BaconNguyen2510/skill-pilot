@@ -193,6 +193,19 @@ class TestVietnameseRouterAndHotSwap(unittest.TestCase):
         self.assertEqual(t3["active_primary"], "personal-finance-coach")
         self.assertIn("mermaid-guardian", t3["active_secondary"])
 
+        # Multi-deliverable prompt keeping old domain keyword ("dong tien") MUST EXTEND, not KEEP.
+        r_ext_deliv = skill_router.classify_request(
+            "bổ sung thêm slide thuyết trình cho báo cáo dòng tiền này"
+        )
+        t3b = skill_router.compute_session_transition(
+            t2,
+            r_ext_deliv,
+            "bổ sung thêm slide thuyết trình cho báo cáo dòng tiền này",
+        )
+        self.assertEqual(t3b["mode"], "EXTEND")
+        self.assertEqual(t3b["active_primary"], "personal-finance-coach")
+        self.assertIn("slide-maestro", t3b["active_secondary"])
+
         # Different task -> SWAP (preserves read_skills sha256 cache)
         r_swap = skill_router.classify_request(
             "thiết kế giao diện landing page tailwind css"
