@@ -1,0 +1,570 @@
+{
+  "schema_version": "1.0",
+  "target_version": "5.3.1",
+  "total_phases": 8,
+  "total_items": 64,
+  "current_phase": 8,
+  "next_phase": 8,
+  "completed_phases": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "next_command": "continue",
+  "phases": {
+    "1": {
+      "title": "Bootstrap Runner + Live MCP Stdio & Hook Core",
+      "status": "passed",
+      "items": {
+        "1.1": {
+          "passed": true,
+          "summary": "Runner, master checklist, and state JSON initialized"
+        },
+        "1.2": {
+          "passed": true,
+          "summary": "Clean stdio JSON-RPC (0 stray stdout lines, init/list/call ok)",
+          "metrics": {
+            "non_json_stdout_lines": 0,
+            "non_json_samples": [],
+            "stderr_bytes": 0,
+            "exit_code": 0
+          }
+        },
+        "1.3": {
+          "passed": true,
+          "summary": "13 tools, 0 dups, 1778 schema tok (tiktoken:o200k_base)",
+          "metrics": {
+            "tool_count": 13,
+            "tool_names": [
+              "pilot_scout",
+              "pilot_ingest",
+              "pilot_vault_search",
+              "pilot_vault_read",
+              "pilot_vault_ledger",
+              "pilot_vault_resume",
+              "pilot_run",
+              "pilot_gain",
+              "pilot_graph_query",
+              "pilot_verify_diff",
+              "pilot_verify_deliverable",
+              "pilot_boss_lock",
+              "pilot_audit_tokens"
+            ],
+            "duplicate_names": [],
+            "missing_descriptions": [],
+            "schema_tokens": 1778,
+            "token_method": "tiktoken:o200k_base",
+            "budget": 2500
+          }
+        },
+        "1.4": {
+          "passed": true,
+          "summary": "RESUME_READY.md contains live session_ledger rows via ORDER BY seq DESC",
+          "metrics": {
+            "resume_bytes": 232
+          }
+        },
+        "1.5": {
+          "passed": true,
+          "summary": "5 events x 10 runs, max p95=112.1 ms",
+          "metrics": {
+            "SessionStart": {
+              "p50_ms": 89.2,
+              "p95_ms": 97.5
+            },
+            "PreInvocation": {
+              "p50_ms": 98.0,
+              "p95_ms": 112.1
+            },
+            "PreToolUse": {
+              "p50_ms": 87.5,
+              "p95_ms": 98.0
+            },
+            "PostToolUse": {
+              "p50_ms": 88.5,
+              "p95_ms": 98.7
+            },
+            "Stop": {
+              "p50_ms": 94.8,
+              "p95_ms": 98.9
+            }
+          }
+        },
+        "1.6": {
+          "passed": true,
+          "summary": "4/4 fuzz cases failed open cleanly",
+          "metrics": {
+            "malformed_json": true,
+            "empty_stdin": true,
+            "oversized_512kb": true,
+            "unwritable_state_dir": true
+          }
+        },
+        "1.7": {
+          "passed": true,
+          "summary": "Stop blocks once when idle+dirty, exits cleanly on loop/busy/non-idle guards"
+        },
+        "1.8": {
+          "passed": true,
+          "summary": "SessionStart returns valid JSON exit 0 with detached sync check guard"
+        }
+      },
+      "passed": "8/8"
+    },
+    "2": {
+      "title": "Concurrency, SQLite WAL & Session Locks",
+      "status": "passed",
+      "items": {
+        "2.1": {
+          "passed": true,
+          "summary": "50 concurrent Python+Node WAL ops, errors=0, py_rows=13/13",
+          "metrics": {
+            "errors": [],
+            "py_rows": 13
+          }
+        },
+        "2.2": {
+          "passed": true,
+          "summary": "Concurrent rebuild+read: errors=0, torn_reads=0",
+          "metrics": {
+            "errors": [],
+            "torn_reads": 0
+          }
+        },
+        "2.3": {
+          "passed": true,
+          "summary": "12 concurrent locked updates, errors=0, decisions=12/12",
+          "metrics": {
+            "errors": [],
+            "revision": 13
+          }
+        },
+        "2.4": {
+          "passed": true,
+          "summary": "5x re-lock revs=[2, 3, 4, 5, 6], tracks=['guided', 'deep', 'guided', 'deep', 'guided']",
+          "metrics": {
+            "revisions": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "tracks": [
+              "guided",
+              "deep",
+              "guided",
+              "deep",
+              "guided"
+            ]
+          }
+        },
+        "2.5": {
+          "passed": true,
+          "summary": "drift=DRIFT_OUT_OF_SCOPE_FILES, w1_adv=2, all_done=True"
+        },
+        "2.6": {
+          "passed": true,
+          "summary": "Tampered tasks.md verdict: SPEC_ARTIFACT_TAMPERED"
+        },
+        "2.7": {
+          "passed": true,
+          "summary": "After purge(sess-a): sess-a=0, sess-b=1, sources=1"
+        },
+        "2.8": {
+          "passed": true,
+          "summary": "Legacy ALTER added compiled_card=True, corrupt DB rebuilt=True"
+        }
+      },
+      "passed": "8/8"
+    },
+    "3": {
+      "title": "Windows Edge Cases, Vietnamese Unicode & ICM Tools",
+      "status": "passed",
+      "items": {
+        "3.1": {
+          "passed": true,
+          "summary": "NFC/NFD/spaces/special chars: ingest=3/3, audit=True, glob_matched=3/3"
+        },
+        "3.2": {
+          "passed": true,
+          "summary": "Spaced/parens shim exec: cmd=True (rc=0), ps1=True (rc=0)",
+          "metrics": {
+            "cmd_out": "OK_CMD arg1\n",
+            "ps1_out": "OK_PS1 arg2\n"
+          }
+        },
+        "3.3": {
+          "passed": true,
+          "summary": "Long path (235 chars): ingest=True, audit=True"
+        },
+        "3.4": {
+          "passed": true,
+          "summary": "Encodings {'utf8_bom': True, 'utf16le': True, 'latin1': True}, utf16_has_nul=False",
+          "metrics": {
+            "utf8_bom": true,
+            "utf16le": true,
+            "latin1": true,
+            "utf16_has_nul": false
+          }
+        },
+        "3.5": {
+          "passed": true,
+          "summary": "WinGet stripped from PATH: 5/5 resolved",
+          "metrics": {
+            "rg": true,
+            "fd": true,
+            "jq": true,
+            "duckdb": true,
+            "yt-dlp": true
+          }
+        },
+        "3.6": {
+          "passed": true,
+          "summary": "icm_tools rc: index=0, links=0, quotes=0",
+          "metrics": {
+            "links_out": "61 files, 31 links and inputs checked, 0 broken\n",
+            "quotes_out": "1 notes, 1 quotes checked, 0 with cuts\nok: every quote matches its source\n"
+          }
+        },
+        "3.7": {
+          "passed": true,
+          "summary": "Denies C:\\Antigravity and C:/Antigravity root stray files; allows other workspaces"
+        },
+        "3.8": {
+          "passed": true,
+          "summary": "FTS5 hits: vi_diacritic=1, vi_ascii=1, real_docx=5"
+        }
+      },
+      "passed": "8/8"
+    },
+    "4": {
+      "title": "Malformed/Encrypted Docs & Deliverable OOXML Audit",
+      "status": "passed",
+      "items": {
+        "4.1": {
+          "passed": true,
+          "summary": "trunc=False, zero_pdf=False, enc=False, scan_note=True",
+          "metrics": {
+            "trunc_err": "EXTRACTION_FAILED",
+            "enc_err": "EXTRACTION_FAILED",
+            "scan_notes": [
+              "Extracted text is very short (possibly scanned PDF). Run isolated OCR via `uvx docling` if needed."
+            ]
+          }
+        },
+        "4.2": {
+          "passed": true,
+          "summary": "Corrupt OOXML handled: {'.docx': 'EXTRACTION_FAILED', '.xlsx': 'EXTRACTION_FAILED', '.pptx': 'EXTRACTION_FAILED'}",
+          "metrics": {
+            ".docx": "EXTRACTION_FAILED",
+            ".xlsx": "EXTRACTION_FAILED",
+            ".pptx": "EXTRACTION_FAILED"
+          }
+        },
+        "4.3": {
+          "passed": true,
+          "summary": "xls_ok=False (EXTRACTION_FAILED), csv_ok=True, html_ok=True"
+        },
+        "4.4": {
+          "passed": true,
+          "summary": "Malformed + entity bomb rejected safely: codes=['DOCX_INVALID_XML', 'DOCX_INVALID_XML'], 54.1 ms",
+          "metrics": {
+            "codes": [
+              "DOCX_INVALID_XML",
+              "DOCX_INVALID_XML"
+            ],
+            "elapsed_ms": 54.1
+          }
+        },
+        "4.5": {
+          "passed": true,
+          "summary": "Scanned 30 real files in 776.1 ms, crashes=0, top_codes={'UNESCAPED_DOLLAR_CURRENCY': 5, 'EM_DASH_FORBIDDEN': 3, 'BANNED_AI_VOCAB': 2}",
+          "metrics": {
+            "scanned": 30,
+            "crashes": 0,
+            "code_freq": {
+              "EM_DASH_FORBIDDEN": 3,
+              "BANNED_AI_VOCAB": 2,
+              "UNESCAPED_DOLLAR_CURRENCY": 5
+            },
+            "elapsed_ms": 776.1
+          }
+        },
+        "4.6": {
+          "passed": true,
+          "summary": "PDF gate block_3=True, allow_with_signoff_3=True"
+        },
+        "4.7": {
+          "passed": true,
+          "summary": "Hardcoded totals=3/3, errors=3/3",
+          "metrics": {
+            "XLSX_FORMULA_ERROR": [
+              "xl/worksheets/sheet1.xml:C1=#DIV/0!",
+              "xl/worksheets/sheet1.xml:C2=#N/A",
+              "xl/worksheets/sheet1.xml:C3=#REF!"
+            ],
+            "XLSX_HARDCODED_TOTAL_FORMULA": [
+              "xl/worksheets/sheet1.xml:B1=500",
+              "xl/worksheets/sheet1.xml:B2=200",
+              "xl/worksheets/sheet1.xml:B3=300"
+            ]
+          }
+        },
+        "4.8": {
+          "passed": true,
+          "summary": "Bad codes=['PPTX_MISSING_VISUAL_ANCHOR', 'PPTX_SLIDE_WORD_CEILING'], good_passed=True"
+        }
+      },
+      "passed": "8/8"
+    },
+    "5": {
+      "title": "Security, Prompt Injection & Hook Bypass Defense",
+      "status": "passed",
+      "items": {
+        "5.1": {
+          "passed": true,
+          "summary": "Injected imperatives stripped from compiled_card; legit rule preserved"
+        },
+        "5.2": {
+          "passed": true,
+          "summary": "untrusted_content=True, safety_note_present=True"
+        },
+        "5.3": {
+          "passed": true,
+          "summary": "Shell bypass guard: deny_4=True, allow_2=True"
+        },
+        "5.4": {
+          "passed": true,
+          "summary": "Caught diff tampering codes=['DIFF_TEST_TAMPERING_ADDED', 'DIFF_TYPE_IGNORE_ADDED']"
+        },
+        "5.5": {
+          "passed": true,
+          "summary": "glob_traversal_blocked=True, slug_traversal_blocked=True"
+        },
+        "5.6": {
+          "passed": true,
+          "summary": "doctor+token_audit secret pattern matches=0"
+        },
+        "5.7": {
+          "passed": true,
+          "summary": "recover-source passed across 4 blocked statuses without bypass"
+        },
+        "5.8": {
+          "passed": true,
+          "summary": "shell=False literal argv preserved: True"
+        }
+      },
+      "passed": "8/8"
+    },
+    "6": {
+      "title": "RAM/CPU Ceiling & Token Efficiency",
+      "status": "passed",
+      "items": {
+        "6.1": {
+          "passed": true,
+          "summary": "Peak RSS=581.4 MB, current RSS=564.6 MB (ceiling 900 MB)",
+          "metrics": {
+            "peak_mb": 581.4,
+            "rss_mb": 564.6
+          }
+        },
+        "6.2": {
+          "passed": true,
+          "summary": "After 12 distinct graphs, cache_len=8 (cap=8)",
+          "metrics": {
+            "cache_len": 8,
+            "cap": 8
+          }
+        },
+        "6.3": {
+          "passed": true,
+          "summary": "55p PDF=10625.8 ms (2 chunks), 5MB CSV=747.0 ms (2601 chunks)",
+          "metrics": {
+            "pdf_ms": 10625.8,
+            "csv_ms": 747.0,
+            "pdf_preview": 2563,
+            "csv_preview": 2563
+          }
+        },
+        "6.4": {
+          "passed": true,
+          "summary": "Avg savings=83.1% across 5 noisy cmds, tee_on_fail=True",
+          "metrics": {
+            "savings_pct": {
+              "pytest": 99.3,
+              "unittest": 98.6,
+              "ruff": 64.5,
+              "git_diff": 60.0,
+              "git_log": 93.0
+            },
+            "avg_pct": 83.1,
+            "tee_on_fail": true
+          }
+        },
+        "6.5": {
+          "passed": true,
+          "summary": "30 queries: Top-1=24/30 (80.0%), Top-3=28/30 (93.3%), p50=16.1 ms, p95=20.2 ms",
+          "metrics": {
+            "top1": 24,
+            "top3": 28,
+            "p50_ms": 16.1,
+            "p95_ms": 20.2,
+            "misses": [
+              {
+                "q": "Làm bài tập lớn môn MKT2001 có rubric",
+                "expected": "latrobe-assignment-copilot",
+                "got": [
+                  "rp-training",
+                  "program-creation",
+                  "latrobe-marketing-strategist"
+                ]
+              },
+              {
+                "q": "Simplify nested code without changing behavior",
+                "expected": "code-simplification",
+                "got": [
+                  "c4-code",
+                  "super-code",
+                  "code-simplifier"
+                ]
+              }
+            ]
+          }
+        },
+        "6.6": {
+          "passed": true,
+          "summary": "126 active skills: 11493 card tok vs 279910 full tok (95.9% saved, empty=0)",
+          "metrics": {
+            "active_count": 126,
+            "card_tok": 11493,
+            "full_tok": 279910,
+            "savings_pct": 95.9,
+            "empty_cards": 0
+          }
+        },
+        "6.7": {
+          "passed": true,
+          "summary": "Audited 5/5 transcripts in 311.0 ms, avg_cache_hit=85.3%, skill_reads=13",
+          "metrics": {
+            "count": 5,
+            "elapsed_ms": 311.0,
+            "avg_cache_hit_pct": 85.3,
+            "skill_reads": 13
+          }
+        },
+        "6.8": {
+          "passed": true,
+          "summary": "rules/AGENTS.md=1523 B (400 tok <450), SKILL.md=88 lines (<155)",
+          "metrics": {
+            "rules_bytes": 1523,
+            "rules_tokens": 400,
+            "skill_lines": 88
+          }
+        }
+      },
+      "passed": "8/8"
+    },
+    "7": {
+      "title": "Auto-Sync, Self-Updater & Recovery",
+      "status": "passed",
+      "items": {
+        "7.1": {
+          "passed": true,
+          "summary": "states: eq=up_to_date, ahead=ahead_of_remote, behind=updated, diverged=ff_pull_failed"
+        },
+        "7.2": {
+          "passed": true,
+          "summary": "dirty=dirty_working_tree, detached=detached_head, offline=offline_or_fetch_skipped"
+        },
+        "7.3": {
+          "passed": true,
+          "summary": "status=rolled_back, sha_restored=True"
+        },
+        "7.4": {
+          "passed": true,
+          "summary": "Missing uv on pyproject change: status=updated, deps_synced=False"
+        },
+        "7.5": {
+          "passed": true,
+          "summary": "Corrupt cache + offline: ok=True, status=disabled"
+        },
+        "7.6": {
+          "passed": true,
+          "summary": "SkillPilot-AutoSync scheduled task rc=0"
+        },
+        "7.7": {
+          "passed": true,
+          "summary": "6 anchors all=5.3.0",
+          "metrics": {
+            "plugin.json": "5.3.0",
+            ".codex-plugin/plugin.json": "5.3.0",
+            "marketplace.json": "5.3.0",
+            "power_pack/pyproject.toml": "5.3.0",
+            "skill_scout.py": "5.3.0",
+            "server.py": "5.3.0"
+          }
+        },
+        "7.8": {
+          "passed": true,
+          "summary": "spec_eval=True, holdout en_mrr=1.0, vi_mrr=0.7273",
+          "metrics": {
+            "spec_eval": true,
+            "en_mrr5": 1.0,
+            "vi_mrr5": 0.7273
+          }
+        }
+      },
+      "passed": "8/8"
+    },
+    "8": {
+      "title": "CompactBench & E2E Across Bacon's 5 Real Domains",
+      "status": "passed",
+      "items": {
+        "8.1": {
+          "passed": true,
+          "summary": "3-cycle survival=True (5/5 constraints), SessionStart surfaced RESUME_READY=True"
+        },
+        "8.2": {
+          "passed": true,
+          "summary": "tail_only_dedup=True, live cache_hit_pct=92.8% (>=85%)",
+          "metrics": {
+            "tail_only_dedup": true,
+            "cache_hit_pct": 92.8
+          }
+        },
+        "8.3": {
+          "passed": true,
+          "summary": "Domain 1 Vibe-Coding E2E: card=True, lock=True, run=0, diff=True, real_pins=True"
+        },
+        "8.4": {
+          "passed": true,
+          "summary": "Domain 2 separation=True, pdf_blocked=True, docx_clean=True"
+        },
+        "8.5": {
+          "passed": true,
+          "summary": "Domain 3 mkt_routed=True, pptx_ok=True, pptx_bad_caught=True"
+        },
+        "8.6": {
+          "passed": true,
+          "summary": "Domain 4 finance_locked=True, xlsx_ok=True, xlsx_bad_caught=True"
+        },
+        "8.7": {
+          "passed": true,
+          "summary": "Domain 5 RP/CBT routed cleanly with 0 cross-domain bleed: True"
+        },
+        "8.8": {
+          "passed": true,
+          "summary": "Master Benchmark Sign-Off: prior_7_phases=True, phase_8_subitems=True (64/64)"
+        }
+      },
+      "passed": "8/8"
+    }
+  },
+  "updated_at": "2026-12-26T21:19:54Z"
+}

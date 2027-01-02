@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "skill-pilot": {
+      "command": "C:/Users/bacon/.skill-pilot/venv/Scripts/python.exe",
+      "args": ["-m", "skill_pilot_mcp"],
+      "env": {
+        "PYTHONPATH": "C:/Antigravity/tools/skill-pilot/power_pack",
+        "PYTHONUTF8": "1",
+        "HF_HUB_DISABLE_SYMLINKS_WARNING": "1"
+      }
+    }
+  }
+}

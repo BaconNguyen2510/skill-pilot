@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Machine-local configuration and secrets
+*.local.json
+.skill-pilot.local.json
+.env
+.env.*
+
+# Private isolated skill registry (local only, never commit or push)
+registry/
+
+# Ephemeral runtime state, SQLite databases, backups, and chat logs
+.skill-pilot/
+*.db
+*.db-wal
+*.db-shm
+backups/
+*.bak
+*.log
+transcript*.jsonl
+
+# Sealed evaluation artifacts (never commit to public repo)
+eval/sealed_queries.jsonl
+eval/holdout_v3_final.jsonl
+docs/v3/SEALED_EVAL_REPORT.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local build/release output
+local-receipts/
+dist/
